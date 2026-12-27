@@ -1,20 +1,17 @@
 name: ncalc keep-alive
 
-# Keeps the ncalc Telegram bot (Render free tier) awake during its window.
-# Cairo is UTC+2 in winter, so 07:00-23:00 Cairo = 05:00-21:00 UTC.
-# This is a backup for the cron-job.org ping: if that job is ever disabled,
-# this keeps the bot from sleeping.
+# DROPPED 27 Dec 2026. GitHub's scheduler never fired this workflow on its
+# own: zero scheduled runs in 7.5 hours with the workflow active on main,
+# a correct cron, real commits in the repo, and GitHub's status page green.
+# The manual dispatch works, so the job is kept for hand-testing only.
+#
+# The keep-alive is cron-job.org (job 9166140): */5 7-23 Africa/Cairo, GET.
+# A daily check watches that job instead of running a second pinger.
 
 on:
-  schedule:
-    - cron: "*/5 5-21 * * *"
   workflow_dispatch:
 
 permissions: {}
-
-concurrency:
-  group: ncalc-keepalive
-  cancel-in-progress: false
 
 jobs:
   ping:
@@ -22,8 +19,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Ping the service
-        # Never fail the run: a cold Render instance answers with a large
-        # wake-up page or a 502, and that is still a successful wake.
         continue-on-error: true
         run: |
           curl --location --silent --show-error --max-time 90 \
